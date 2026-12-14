@@ -50,6 +50,15 @@ def create_app(store: KeyStore | None = None, api_token: str | None = None) -> F
     def health():
         return jsonify({"status": "ok"})
 
+    @app.post("/v1/license/verify")
+    def verify_license():
+        """Verifica una licencia para instaladores sin revelar su estado detallado."""
+        payload = json_object()
+        if payload is None or not isinstance(payload.get("key"), str) or not payload["key"].strip():
+            return jsonify({"error": "Incluye key como texto en el cuerpo JSON."}), 400
+        result = key_store.verify(payload["key"])
+        return jsonify({"valid": result["status"] == "active"})
+
     @app.post("/v1/keys")
     @require_auth
     def generate_key():

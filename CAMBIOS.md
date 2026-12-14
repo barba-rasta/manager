@@ -1,30 +1,39 @@
 # Cambios preparados para revisión
 
-## Qué cambia
+## Novedad de esta versión
 
-- Se reemplaza el gestor de claves volátil y frágil por una aplicación con base SQLite persistente, claves aleatorias criptográficamente seguras, expiración UTC y almacenamiento de hashes.
-- Se añade una interfaz de terminal con menú y comandos directos para generar, listar, verificar, revocar, consultar estadísticas y crear respaldos. Verificación y revocación solicitan la clave sin mostrarla.
-- Se repara el instalador que estaba vacío; crea un entorno virtual, instala dependencias y genera una configuración local con permisos privados.
-- La API ahora exige token Bearer en operaciones administrativas, escucha en localhost por defecto y no pone claves en las URL.
-- Se conserva un solo bot de Telegram, protegido por una allowlist de administrador y con credenciales leídas desde `.env`.
-- Se añade importación opcional del antiguo archivo de texto de Termux, idempotente y sin guardar los valores importados en claro.
-- Se incluyen guía en español, plantilla de configuración, exclusiones de archivos privados y 10 pruebas automatizadas.
+- Manager ya no pide licencia al instalarse; `install.sh` instala la herramienta para que pueda usarse como protector.
+- El menú y el comando `protect-installer` reciben la ruta que el usuario elija y crean una copia del instalador shell con el gate de licencia insertado antes de su contenido original. El archivo fuente permanece intacto.
+- La copia protegida es autocontenida: lleva el cliente de validación embebido, consulta `POST /v1/license/verify` y continúa con el cuerpo original solo si la licencia está activa.
+- La URL de API puede fijarse al generar la copia (`--api-url`) o pedirse al ejecutar el instalador. Para automatización acepta `MANAGER_LICENSE_API_URL` y `MANAGER_LICENSE_KEY` en el entorno.
+- Admite instaladores de texto con shebang `bash`, `sh`, `dash`, `ksh` o `zsh`; requiere `python3` en el equipo que los ejecute. No procesa binarios, MSI/EXE ni instaladores Python.
+- `server_api.py` ofrece la ruta pública de verificación, que solo responde si la licencia es válida; las rutas administrativas conservan autenticación Bearer. Para uso remoto, el API debe publicarse detrás de HTTPS.
 
-## Archivos incluidos (14)
+## Resto del proyecto
+
+- Gestor de claves con SQLite persistente, generación criptográfica, expiración UTC y almacenamiento de hashes.
+- CLI y menú para generar, listar, verificar, revocar, consultar estadísticas y crear respaldos.
+- Bot administrativo de Telegram protegido por una allowlist.
+- Importación idempotente de claves del antiguo administrador de Termux.
+- Guía en español, plantilla de configuración y exclusiones de archivos privados.
+
+## Archivos incluidos (16)
 
 1. `.env.example` — plantilla sin credenciales reales.
 2. `.gitignore` — excluye configuración, bases de datos, respaldos, entornos y archivos generados.
-3. `CAMBIOS.md` — resumen y esta lista de revisión.
-4. `README.md` — instalación, comandos, API, bot y migración.
+3. `CAMBIOS.md` — resumen para revisión.
+4. `README.md` — instalación, protección de instaladores, comandos, API, bot y migración.
 5. `bot.py` — bot administrativo único.
-6. `install.sh` — instalador funcional.
+6. `install.sh` — instalador de Manager sin gate de licencia.
 7. `key_store.py` — almacenamiento SQLite, generación, validación, revocación, importación y respaldo.
-8. `manager.py` — menú y CLI.
-9. `manager.sh` — lanzador del administrador.
-10. `requirements.txt` — dependencias.
-11. `server_api.py` — API protegida.
-12. `telegram_bot.py` — lanzador compatible hacia el bot único.
-13. `tests/test_manager.py` — pruebas automatizadas.
-14. `validador.sh` — verificador interactivo.
+8. `license_client.py` — cliente HTTPS embebido en copias protegidas.
+9. `manager.py` — menú y CLI, incluido `protect-installer`.
+10. `manager.sh` — lanzador del administrador.
+11. `protect_installer.py` — inserta el gate en una copia del instalador shell elegido.
+12. `requirements.txt` — dependencias.
+13. `server_api.py` — API administrativa y ruta pública de verificación.
+14. `telegram_bot.py` — lanzador compatible hacia el bot único.
+15. `tests/test_manager.py` — 21 pruebas automatizadas, con ejecución de instaladores protegidos frente a claves válidas e inválidas.
+16. `validador.sh` — verificador interactivo.
 
-El paquete de revisión no contiene `.env`, tokens, bases de datos, respaldos ni datos de usuario. El bot queda desactivado hasta que se configuren sus credenciales localmente.
+El paquete de revisión no contiene `.env`, tokens, bases de datos, respaldos, entornos virtuales ni datos de usuario. No se hizo commit ni se publicó esta versión.
